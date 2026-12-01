@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garment ERP MVP</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f3f8;--card:#fff;--tx:#12203a;--mut:#5d6783;--bd:#d9deea;--ac:#2b3a8c;--acx:#fff;--ok:#1b7f4b;--wn:#a86f00;--bad:#b83a2e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1524;--card:#18203a;--tx:#e8ecf8;--mut:#9aa5c4;--bd:#2c3659;--ac:#8fa2ff;--acx:#0f1524;--ok:#58d08e;--wn:#f0b84a;--bad:#f08577}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1524;--card:#18203a;--tx:#e8ecf8;--mut:#9aa5c4;--bd:#2c3659;--ac:#8fa2ff;--acx:#0f1524;--ok:#58d08e;--wn:#f0b84a;--bad:#f08577}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px 0;max-width:860px;margin:auto}
+h1{font-size:20px;margin:0}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;max-width:860px;margin:auto}
+nav button{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+main{max-width:860px;margin:auto;padding:0 16px 40px}
+h2{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.big{font-size:26px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0}
+button.p{background:var(--ac);color:var(--acx);border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button.g{background:none;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--bd)}
+.ok{color:var(--ok)}.wn{color:var(--wn)}.bad{color:var(--bad)}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac)}
+.sp{justify-content:space-between}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);font-weight:normal}
+th{color:var(--mut);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;max-width:90%}
+</style></head>
+<body>
+<header><h1>Garment ERP MVP</h1><p class="sub">Orders, stock, dispatch and department scores. Data is saved in this browser only.</p></header>
+<nav>
+<button data-a="tab" data-t="dash">Dashboard</button><button data-a="tab" data-t="ord">Orders</button><button data-a="tab" data-t="inv">Inventory</button><button data-a="tab" data-t="dis">Dispatch</button><button data-a="tab" data-t="sc">Scores</button>
+</nav>
+<main id="v"></main><div id="toast"></div>
+<script>
+const K='gerp1',H=36e5;let S,tab='dash';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+const it=id=>S.items.find(i=>i.id===id)||{name:'Removed item',stock:0};
+const ago=t=>{const h=(Date.now()-t)/H;return h<1?Math.round(h*60)+' min ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' d ago'};
+function seed(){const n=Date.now();return{nid:10,items:[
+{id:1,name:'Ankara shirt',stock:24,reorder:10,price:18000},
+{id:2,name:'Linen trousers',stock:6,reorder:8,price:22000},
+{id:3,name:'Hoodie',stock:15,reorder:6,price:25000}],orders:[
+{id:1,customer:'Ada O.',phone:'0803 000 0001',source:'Instagram',itemId:1,qty:2,total:36000,paid:true,status:'delivered',created:n-30*H,packedAt:n-28*H,dispatchedAt:n-26*H,deliveredAt:n-10*H,rider:'Musa'},
+{id:2,customer:'Tunde B.',phone:'0803 000 0002',source:'WhatsApp',itemId:3,qty:1,total:25000,paid:true,status:'delivered',created:n-80*H,packedAt:n-70*H,dispatchedAt:n-60*H,deliveredAt:n-5*H,rider:'Musa'},
+{id:3,customer:'Ngozi E.',phone:'0803 000 0003',source:'Website',itemId:2,qty:1,total:22000,paid:false,status:'dispatched',created:n-9*H,packedAt:n-8*H,dispatchedAt:n-3*H,rider:'Ife'},
+{id:4,customer:'Sam K.',phone:'0803 000 0004',source:'Walk-in',itemId:1,qty:3,total:54000,paid:true,status:'packed',created:n-5*H,packedAt:n-3*H},
+{id:5,customer:'Bisi A.',phone:'0803 000 0005',source:'WhatsApp',itemId:3,qty:2,total:50000,paid:false,status:'new',created:n-1*H},
+{id:6,customer:'Chi M.',phone:'0803 000 0006',source:'Instagram',itemId:2,qty:1,total:22000,paid:true,status:'returned',created:n-50*H,packedAt:n-48*H,dispatchedAt:n-45*H,rider:'Ife'}]}}
+function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}if(!S||!S.items)S=seed()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+const pct=(a,b)=>b?a/b:null;
+function scores(){const O=S.orders,pk=O.filter(o=>o.packedAt),dl=O.filter(o=>o.deliveredAt&&o.dispatchedAt),dp=O.filter(o=>o.dispatchedAt);
+const bill=O.reduce((s,o)=>s+o.total,0),got=O.filter(o=>o.paid).reduce((s,o)=>s+o.total,0);
+const D=[
+{n:'Sales',w:.25,k:[['Orders paid',pct(O.filter(o=>o.paid).length,O.length),'Target 100%',.5],['Orders not returned',pct(O.filter(o=>o.status!=='returned').length,O.length),'Target 100%',.5]]},
+{n:'Warehouse',w:.25,k:[['Packed within 4 h of order',pct(pk.filter(o=>o.packedAt-o.created<=4*H).length,pk.length),'Target 100%',.6],['Items above reorder level',pct(S.items.filter(i=>i.stock>i.reorder).length,S.items.length),'Target 100%',.4]]},
+{n:'Dispatch',w:.3,k:[['Delivered within 24 h of dispatch',pct(dl.filter(o=>o.deliveredAt-o.dispatchedAt<=24*H).length,dl.length),'Target 100%',.6],['Dispatched orders not returned',pct(dp.filter(o=>o.status!=='returned').length,dp.length),'Target 100%',.4]]},
+{n:'Finance',w:.2,k:[['Money collected vs billed',pct(got,bill),'Target 100%',.6],['Delivered orders paid',pct(O.filter(o=>o.status==='delivered'&&o.paid).length,O.filter(o=>o.status==='delivered').length),'Target 100%',.4]]}];
+D.forEach(d=>{const a=d.k.filter(k=>k[1]!==null),w=a.reduce((s,k)=>s+k[3],0);d.s=w?a.reduce((s,k)=>s+Math.min(k[1],1)*k[3],0)/w*100:null});
+const a=D.filter(d=>d.s!==null),w=a.reduce((s,d)=>s+d.w,0);return{D,total:w?a.reduce((s,d)=>s+d.s*d.w,0)/w:null}}
+const band=s=>s===null?['No data','mut']:s>=90?['Excellent','ok']:s>=75?['Good','ok']:s>=60?['Needs attention','wn']:['Escalate to management','bad'];
+const tag=s=>`<span class="tag ${s==='delivered'?'ok':s==='returned'?'bad':s==='new'?'wn':''}">${s}</span>`;
+function vDash(){const O=S.orders,sc=scores(),b=band(sc.total),low=S.items.filter(i=>i.stock<=i.reorder).length;
+const c=(l,v)=>`<div class="card"><div class="mut">${l}</div><div class="big">${v}</div></div>`;
+return`<h2>Today at a glance</h2><div class="grid">${c('Orders',O.length)}${c('Money collected',N(O.filter(o=>o.paid).reduce((s,o)=>s+o.total,0)))}${c('Waiting to pack',O.filter(o=>o.status==='new').length)}${c('Ready to dispatch',O.filter(o=>o.status==='packed').length)}${c('On the road',O.filter(o=>o.status==='dispatched').length)}${c('Low stock items',low)}</div>
+<h2>Company efficiency</h2><div class="card"><div class="big">${sc.total===null?'–':Math.round(sc.total)} <span class="${b[1]}" style="font-size:15px;font-weight:400">${b[0]}</span></div>${sc.D.map(d=>`<div class="row sp mut"><span>${d.n}</span><span>${d.s===null?'–':Math.round(d.s)}</span></div>`).join('')}</div>
+<button class="g" data-a="reset">Reset to sample data</button>`}
+function vOrd(){return`<h2>New order</h2><div class="card"><div class="row"><input id="c" placeholder="Customer name"><input id="ph" placeholder="Phone"><select id="src"><option>WhatsApp</option><option>Instagram</option><option>Website</option><option>Walk-in</option></select></div>
+<div class="row" style="margin-top:8px"><select id="i">${S.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.stock} left, ${N(i.price)})</option>`).join('')}</select><input id="q" type="number" min="1" value="1" style="width:70px"><label class="mut"><input id="pd" type="checkbox"> Paid</label><button class="p" data-a="add">Create order</button></div></div>
+<h2>All orders</h2>${S.orders.length?S.orders.map(o=>`<div class="card"><div class="row sp"><b>#${o.id} ${esc(o.customer)}</b>${tag(o.status)}</div><div class="mut">${o.qty} × ${esc(it(o.itemId).name)} · ${N(o.total)} · ${o.paid?'Paid':'Unpaid'} · ${esc(o.source)} · ${ago(o.created)}</div><div class="row" style="margin-top:8px">${o.status==='new'?`<button class="p" data-a="pack" data-id="${o.id}">Mark packed</button>`:''}${!o.paid?`<button class="g" data-a="pay" data-id="${o.id}">Mark paid</button>`:''}</div></div>`).join(''):'<p class="mut">No orders yet. Create the first one above.</p>'}`}
+function vInv(){return`<h2>Add item</h2><div class="card row"><input id="n" placeholder="Item name"><input id="s" type="number" min="0" placeholder="Stock" style="width:90px"><input id="r" type="number" min="0" placeholder="Reorder at" style="width:100px"><input id="pr" type="number" min="0" placeholder="Price ₦" style="width:110px"><button class="p" data-a="item">Add item</button></div>
+<h2>Stock</h2><div class="card scroll"><table><tr><th>Item</th><th>Stock</th><th>Reorder at</th><th>Price</th><th>Restock</th></tr>${S.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="${i.stock<=i.reorder?'bad':''}">${i.stock}${i.stock<=i.reorder?' (low)':''}</td><td>${i.reorder}</td><td>${N(i.price)}</td><td class="row"><input id="rs${i.id}" type="number" min="1" placeholder="Qty" style="width:70px"><button class="g" data-a="rs" data-id="${i.id}">Add</button></td></tr>`).join('')}</table></div>`}
+function vDis(){const P=S.orders.filter(o=>o.status==='packed'),R=S.orders.filter(o=>o.status==='dispatched');
+return`<h2>Ready to dispatch</h2>${P.length?P.map(o=>`<div class="card"><b>#${o.id} ${esc(o.customer)}</b><div class="mut">${o.qty} × ${esc(it(o.itemId).name)} · ${esc(o.phone)} · packed ${ago(o.packedAt)}</div><div class="row" style="margin-top:8px"><input id="rd${o.id}" placeholder="Rider or courier"><button class="p" data-a="disp" data-id="${o.id}">Dispatch</button></div></div>`).join(''):'<p class="mut">Nothing waiting. Pack orders from the Orders tab.</p>'}
+<h2>On the road</h2>${R.length?R.map(o=>`<div class="card"><b>#${o.id} ${esc(o.customer)}</b><div class="mut">${esc(o.rider)} · left ${ago(o.dispatchedAt)} · ${o.paid?'Paid':'Collect '+N(o.total)}</div><div class="row" style="margin-top:8px"><button class="p" data-a="del" data-id="${o.id}">Delivered</button><button class="g" data-a="ret" data-id="${o.id}">Returned</button></div></div>`).join(''):'<p class="mut">No deliveries in progress.</p>'}`}
+function vSc(){const sc=scores(),b=band(sc.total);
+return`<h2>Company score</h2><div class="card"><div class="big">${sc.total===null?'–':Math.round(sc.total)}</div><div class="${b[1]}">${b[0]}</div><p class="mut">Weighted: Sales 25%, Warehouse 25%, Dispatch 30%, Finance 20%. Scores come from order timestamps and statuses, so nobody types them in.</p></div>
+${sc.D.map(d=>{const x=band(d.s);return`<div class="card"><div class="row sp"><b>${d.n}</b><span class="${x[1]}">${d.s===null?'No data':Math.round(d.s)+' · '+x[0]}</span></div><div class="bar"><i style="width:${d.s||0}%"></i></div>${d.k.map(k=>`<div class="row sp mut"><span>${k[0]}</span><span>${k[1]===null?'–':Math.round(k[1]*100)+'%'}</span></div>`).join('')}</div>`}).join('')}<p class="mut">90+ Excellent, 75–89 Good, 60–74 Needs attention, below 60 Escalate.</p>`}
+function R(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#v').innerHTML=({dash:vDash,ord:vOrd,inv:vInv,dis:vDis,sc:vSc})[tab]()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=+b.dataset.id,o=S.orders.find(x=>x.id===id),n=Date.now(),v=s=>$(s).value;
+if(a==='tab')tab=b.dataset.t;
+else if(a==='add'){const m=it(+v('#i')),q=+v('#q'),c=v('#c').trim();if(!c||q<1)return toast('Enter a customer name and a quantity of 1 or more.');if(!S.items.find(x=>x.id===m.id)||m.stock<q)return toast('Not enough stock for that order.');m.stock-=q;S.orders.unshift({id:S.nid++,customer:c,phone:v('#ph').trim(),source:v('#src'),itemId:m.id,qty:q,total:m.price*q,paid:$('#pd').checked,status:'new',created:n});toast('Order created.')}
+else if(a==='pack'){o.status='packed';o.packedAt=n}
+else if(a==='pay'){o.paid=true}
+else if(a==='disp'){const r=v('#rd'+id).trim();if(!r)return toast('Enter the rider or courier name.');o.status='dispatched';o.dispatchedAt=n;o.rider=r}
+else if(a==='del'){o.status='delivered';o.deliveredAt=n}
+else if(a==='ret'){o.status='returned';const m=S.items.find(x=>x.id===o.itemId);if(m)m.stock+=o.qty;toast('Returned items added back to stock.')}
+else if(a==='item'){const nm=v('#n').trim();if(!nm)return toast('Enter an item name.');S.items.push({id:S.nid++,name:nm,stock:+v('#s')||0,reorder:+v('#r')||0,price:+v('#pr')||0})}
+else if(a==='rs'){const q=+v('#rs'+id);if(!(q>0))return toast('Enter a quantity to add.');it(id).stock+=q}
+else if(a==='reset'){S=seed()}
+save();R()});
+load();R();
+</script></body></html>
